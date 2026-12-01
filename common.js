@@ -656,6 +656,10 @@ function getHolidayForDate(date) {
   return null;
 }
 
+function isNonInstructionalBlock(name) {
+  return name === "Break" || name === "Period 4 (Part 2)" || /kang\s*news/i.test(name);
+}
+
 function getScheduleSummary(schedules, dayName, useClassTitles = true) {
   const schedule = schedules[dayName];
   if (!schedule || schedule.length === 0) return 'No School';
@@ -670,7 +674,7 @@ function getScheduleSummary(schedules, dayName, useClassTitles = true) {
   }
 
   let names = periodsToProcess.map(p => p.name);
-  names = names.filter(n => n !== "Break" && n !== "Period 4 (Part 2)" && !/kang\s*news/i.test(n));
+  names = names.filter(n => !isNonInstructionalBlock(n));
   const simplifiedNames = names.map(n => getScheduleSummaryLabel(n, useClassTitles));
   const uniqueNames = [...new Set(simplifiedNames)];
   return uniqueNames.join(', ');
@@ -685,8 +689,8 @@ function getMedianPeriodDuration(schedules, dayName) {
   } else if (typeof schedule === 'object' && schedule.A) {
     periods = schedule.A;
   }
-  // Lunch and passing time don't count toward the median (passing time isn't stored in the data, so only lunch needs filtering)
-  periods = periods.filter(p => p.name !== "Break" && p.name !== "Period 4 (Part 2)" && !/lunch/i.test(p.name) && !/kang\s*news/i.test(p.name));
+  // Lunch, Break, Part 2 and KANG NEWS don't count toward the median (passing time isn't stored in the data, so only lunch needs its own filter)
+  periods = periods.filter(p => !isNonInstructionalBlock(p.name) && !/lunch/i.test(p.name));
   const durations = periods.map(p => p.end - p.start).sort((a, b) => a - b);
   if (durations.length === 0) return null;
   const mid = Math.floor(durations.length / 2);
