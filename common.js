@@ -28,18 +28,6 @@ function getPacificNow() {
 
 const SCHEDULE_METADATA = [
   {
-    scheduleKey: 'veterans-day',
-    dateStart: new Date(2026, 10, 9),
-    dateEnd: new Date(2026, 10, 13),
-    label: 'Veterans Day Week'
-  },
-  {
-    scheduleKey: 'thanksgiving',
-    dateStart: new Date(2026, 10, 23),
-    dateEnd: new Date(2026, 10, 25),
-    label: 'Thanksgiving Week'
-  },
-  {
     scheduleKey: 'mlk-assembly',
     dateStart: new Date(2027, 0, 11),
     dateEnd: new Date(2027, 0, 15),
@@ -83,8 +71,6 @@ const SCHEDULE_METADATA = [
 // lunch, so it maps to 'wednesday'.
 const LUNCH_SLOT_BY_DAY = {
   normal:       { Monday: 'p4', Tuesday: 'p4', Wednesday: 'wednesday', Thursday: 'p3', Friday: 'p4' },
-  'veterans-day': { Monday: 'p4', Tuesday: 'p4', Wednesday: 'wednesday', Thursday: 'p3', Friday: 'p4' },
-  'thanksgiving': { Monday: 'p4', Tuesday: 'p4', Wednesday: 'wednesday', Thursday: 'p3', Friday: 'p4' },
   'mlk-assembly': { Monday: 'p3', Tuesday: 'p4', Wednesday: 'wednesday', Thursday: 'p3', Friday: 'p3' },
   'mlk-day': { Monday: 'p4', Tuesday: 'p4', Wednesday: 'wednesday', Thursday: 'p3', Friday: 'p4' },
   'mid-winter-break': { Monday: 'p4', Tuesday: 'p4', Wednesday: 'wednesday', Thursday: 'p3', Friday: 'p4' },
@@ -643,12 +629,6 @@ function getHolidayForDate(date) {
   for (const holiday of holidays) {
     const holidayTime = holiday.date.getTime();
     if (checkTime === holidayTime) return holiday.name;
-    if (holiday.name === "Thanksgiving Break") {
-      const start = new Date(2026, 10, 26).getTime();
-      const end = new Date(2026, 10, 27).getTime();
-      if (checkTime >= start && checkTime <= end) return holiday.name;
-    }
-
     if (holiday.name === "Winter Break") {
       const start = new Date(2026, 11, 21).getTime();
       const end = new Date(2027, 0, 1).getTime();
@@ -841,8 +821,6 @@ function getLastSchoolDayEndTime(beforeDate) {
 }
 
 function getHolidayEndDate(holidayName) {
-  if (holidayName === "Thanksgiving Break") return new Date(2026, 10, 27, 23, 59, 59);
-
   for (const holiday of holidays) {
     if (holiday.name === holidayName) {
       return new Date(holiday.date.getFullYear(), holiday.date.getMonth(), holiday.date.getDate(), 23, 59, 59);
