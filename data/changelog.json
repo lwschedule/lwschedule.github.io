@@ -1,5 +1,10 @@
 [
   {
+    "version": "v2026.12.1.3",
+    "title": "Friday's median period length now ignores KANG NEWS",
+    "date": "December 1, 2026"
+  },
+  {
     "version": "v2026.12.1.2",
     "title": "Friday's week summary no longer lists KANG NEWS",
     "date": "December 1, 2026"

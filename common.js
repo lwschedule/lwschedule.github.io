@@ -686,7 +686,7 @@ function getMedianPeriodDuration(schedules, dayName) {
     periods = schedule.A;
   }
   // Lunch and passing time don't count toward the median (passing time isn't stored in the data, so only lunch needs filtering)
-  periods = periods.filter(p => p.name !== "Break" && p.name !== "Period 4 (Part 2)" && !/lunch/i.test(p.name));
+  periods = periods.filter(p => p.name !== "Break" && p.name !== "Period 4 (Part 2)" && !/lunch/i.test(p.name) && !/kang\s*news/i.test(p.name));
   const durations = periods.map(p => p.end - p.start).sort((a, b) => a - b);
   if (durations.length === 0) return null;
   const mid = Math.floor(durations.length / 2);
