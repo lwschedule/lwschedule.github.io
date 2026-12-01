@@ -670,7 +670,7 @@ function getScheduleSummary(schedules, dayName, useClassTitles = true) {
   }
 
   let names = periodsToProcess.map(p => p.name);
-  names = names.filter(n => n !== "Break" && n !== "Period 4 (Part 2)");
+  names = names.filter(n => n !== "Break" && n !== "Period 4 (Part 2)" && !/kang\s*news/i.test(n));
   const simplifiedNames = names.map(n => getScheduleSummaryLabel(n, useClassTitles));
   const uniqueNames = [...new Set(simplifiedNames)];
   return uniqueNames.join(', ');
