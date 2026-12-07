@@ -1,5 +1,10 @@
 [
   {
+    "version": "v2026.12.7",
+    "title": "Standby timer no longer shows broken numbers after idle",
+    "date": "December 7, 2026"
+  },
+  {
     "version": "v2026.12.1.4",
     "title": "Fixed offline mode after the last update broke it",
     "date": "December 1, 2026"
