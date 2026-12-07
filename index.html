@@ -126,10 +126,10 @@
 
     const fields = ['days', 'hours', 'minutes', 'seconds'];
     const morphs = {};
-    // Seconds change every second. A rolling animation there is caught
-    // mid-roll almost constantly, and a suspended page can keep that
-    // half-finished frame on screen (stacked, unreadable digits). Keep the
-    // seconds readout instant so it is always crisp.
+    // Seconds change every second, and in standby the clock is the only thing
+    // on screen. A rolling digit animation there is easy to catch mid-roll,
+    // and a suspended page can keep that half-finished frame on screen as
+    // stacked, unreadable digits. Keep those readouts instant.
     const instantFields = new Set(['seconds']);
     for (const field of fields) {
       const span = document.getElementById(`clockDisplay-${field}`);
@@ -149,27 +149,49 @@
       morphs.seconds?.update(data.seconds ?? 0);
     };
 
+    // Digit animation state. Seconds never roll. While standby (timer-only) is
+    // showing, minutes/hours don't roll either, so a frame frozen by the phone
+    // can never contain half-drawn digits.
+    let reanimateTimer = null;
+    let settlePending = false;
+    const isStandbyView = () => document.body.classList.contains('timer-only');
+    const pauseDigitAnimations = () => {
+      settlePending = false;
+      clearTimeout(reanimateTimer);
+      reanimateTimer = null;
+      Object.values(morphs).forEach((nf) => { nf.animated = false; });
+    };
+    const resumeDigitAnimations = () => {
+      if (settlePending) return;
+      Object.entries(morphs).forEach(([field, nf]) => {
+        nf.animated = !isStandbyView() && !instantFields.has(field);
+      });
+    };
     // Returning to a page the browser suspended can leave a half-rolled digit
     // frame and an out-of-date countdown on screen until the next timer tick.
-    // Snap every digit to the current time right away, then resume animating.
-    let reanimateTimer = null;
+    // Snap to the current time right away, then resume animating.
     const settleClockDisplay = () => {
-      Object.values(morphs).forEach((nf) => { nf.animated = false; });
+      if (settlePending) return;
+      pauseDigitAnimations();
+      settlePending = true;
       if (typeof updateClock === 'function') updateClock();
-      clearTimeout(reanimateTimer);
       reanimateTimer = setTimeout(() => {
-        Object.entries(morphs).forEach(([field, nf]) => {
-          if (!instantFields.has(field)) nf.animated = true;
-        });
+        reanimateTimer = null;
+        settlePending = false;
+        resumeDigitAnimations();
       }, 120);
     };
+
+    // Standby turns minute/hour rolls off and on as the view changes.
+    new MutationObserver(resumeDigitAnimations).observe(document.body, {
+      attributes: true,
+      attributeFilter: ['class']
+    });
+    resumeDigitAnimations();
+
     document.addEventListener('visibilitychange', () => {
-      if (document.hidden) {
-        // Finish any roll now so a frozen frame is never mid-animation.
-        Object.values(morphs).forEach((nf) => { nf.animated = false; });
-      } else {
-        settleClockDisplay();
-      }
+      if (document.hidden) pauseDigitAnimations();
+      else settleClockDisplay();
     });
     window.addEventListener('pageshow', (event) => {
       if (event.persisted) settleClockDisplay();
@@ -179,9 +201,7 @@
     });
     // Page Lifecycle events (used by mobile browsers when a tab is frozen in
     // the background): finish rolls on freeze and refresh on resume.
-    document.addEventListener('freeze', () => {
-      Object.values(morphs).forEach((nf) => { nf.animated = false; });
-    });
+    document.addEventListener('freeze', pauseDigitAnimations);
     document.addEventListener('resume', settleClockDisplay);
 
     const timerEl = document.getElementById('timer');

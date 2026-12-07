@@ -1,5 +1,10 @@
 [
   {
+    "version": "v2026.12.7.1",
+    "title": "Standby digits stay still so they can't freeze mid-roll",
+    "date": "December 7, 2026"
+  },
+  {
     "version": "v2026.12.7",
     "title": "Standby timer no longer shows broken numbers after idle",
     "date": "December 7, 2026"
