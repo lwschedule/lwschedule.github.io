@@ -1,5 +1,10 @@
 [
   {
+    "version": "v2026.12.10",
+    "title": "Removed old sports games that already happened",
+    "date": "December 10, 2026"
+  },
+  {
     "version": "v2026.12.7.1",
     "title": "Standby digits stay still so they can't freeze mid-roll",
     "date": "December 7, 2026"
