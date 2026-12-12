@@ -275,33 +275,6 @@
     ],
     "games": [
       {
-        "id": "sports-junior-varsity-girls-basketball-2026-12-11",
-        "teamId": "junior-varsity-girls-basketball",
-        "date": "2026-12-11",
-        "startTime": "4:30 PM",
-        "endTime": "6:00 PM",
-        "homeAway": "home",
-        "opponent": "North Creek High School"
-      },
-      {
-        "id": "sports-varsity-girls-basketball-2026-12-11",
-        "teamId": "varsity-girls-basketball",
-        "date": "2026-12-11",
-        "startTime": "6:00 PM",
-        "endTime": "7:15 PM",
-        "homeAway": "home",
-        "opponent": "North Creek High School"
-      },
-      {
-        "id": "sports-varsity-boys-basketball-2026-12-11",
-        "teamId": "varsity-boys-basketball",
-        "date": "2026-12-11",
-        "startTime": "7:30 PM",
-        "endTime": "9:00 PM",
-        "homeAway": "home",
-        "opponent": "North Creek High School"
-      },
-      {
         "id": "sports-c-team-boys-basketball-2026-12-14",
         "teamId": "c-team-boys-basketball",
         "date": "2026-12-14",
