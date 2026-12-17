@@ -2464,6 +2464,24 @@ function showUpdateBanner(worker) {
   // Honor a session-level dismissal so we don't keep nagging on every reload
   try { if (sessionStorage.getItem('lwsUpdateDismissed') === '1') return; } catch (e) {}
 
+  // Seconds the banner waits before reloading by itself if the user does nothing
+  const AUTO_RELOAD_SECONDS = 60;
+
+  function applyUpdateAndReload(banner) {
+    if (banner.__reloading) return;
+    banner.__reloading = true;
+    // Register listener BEFORE sending message to avoid race condition
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      window.location.reload();
+    });
+    const targetWorker = banner.__worker;
+    if (targetWorker) {
+      targetWorker.postMessage({ type: 'SKIP_WAITING' });
+    }
+    // Fallback: reload after 3s in case controllerchange doesn't fire
+    setTimeout(() => { window.location.reload(); }, 3000);
+  }
+
   let banner = document.getElementById('updateBanner');
   if (!banner) {
     banner = document.createElement('div');
@@ -2475,7 +2493,7 @@ function showUpdateBanner(worker) {
       '</div>' +
       '<div class="update-banner-body">' +
         '<div class="update-banner-title">Update available</div>' +
-        '<div class="update-banner-subtitle">A new version is ready — reload to apply.</div>' +
+        '<div class="update-banner-subtitle">A new version is ready — reloading in <span id="updateBannerCountdown" class="update-banner-countdown" aria-live="off">' + AUTO_RELOAD_SECONDS + 's</span>.</div>' +
       '</div>' +
       '<div class="update-banner-actions">' +
         '<button id="updateBannerReload" class="update-banner-btn" type="button">Reload</button>' +
@@ -2487,19 +2505,14 @@ function showUpdateBanner(worker) {
     banner.__worker = worker;
 
     document.getElementById('updateBannerReload').addEventListener('click', () => {
-      // Register listener BEFORE sending message to avoid race condition
-      navigator.serviceWorker.addEventListener('controllerchange', () => {
-        window.location.reload();
-      });
-      const targetWorker = banner.__worker;
-      if (targetWorker) {
-        targetWorker.postMessage({ type: 'SKIP_WAITING' });
-      }
-      // Fallback: reload after 3s in case controllerchange doesn't fire
-      setTimeout(() => { window.location.reload(); }, 3000);
+      // Reload now — the user chose to apply the update immediately
+      clearInterval(banner.__countdownTimer);
+      applyUpdateAndReload(banner);
     });
 
     document.getElementById('updateBannerDismiss').addEventListener('click', () => {
+      // Dismissing also cancels the automatic reload
+      clearInterval(banner.__countdownTimer);
       // Drop focus and hide from a11y tree so screen readers don't keep announcing it
       if (document.activeElement && banner.contains(document.activeElement)) {
         document.activeElement.blur();
@@ -2508,6 +2521,19 @@ function showUpdateBanner(worker) {
       banner.classList.remove('show');
       try { sessionStorage.setItem('lwsUpdateDismissed', '1'); } catch (e) {}
     });
+
+    // Count down to the automatic reload. A fixed deadline keeps the count right
+    // even if the tab is in the background and timers fire late.
+    const countdownEl = document.getElementById('updateBannerCountdown');
+    const deadline = Date.now() + AUTO_RELOAD_SECONDS * 1000;
+    banner.__countdownTimer = setInterval(() => {
+      const remaining = Math.max(0, Math.ceil((deadline - Date.now()) / 1000));
+      if (countdownEl) countdownEl.textContent = remaining + 's';
+      if (remaining <= 0) {
+        clearInterval(banner.__countdownTimer);
+        applyUpdateAndReload(banner);
+      }
+    }, 250);
   } else {
     banner.__worker = worker;
   }

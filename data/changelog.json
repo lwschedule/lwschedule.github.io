@@ -1,5 +1,10 @@
 [
   {
+    "version": "v2026.12.17.2",
+    "title": "Update prompt now counts down and reloads the app by itself after 60 seconds",
+    "date": "December 17, 2026"
+  },
+  {
     "version": "v2026.12.17",
     "title": "Removed sports games that already happened",
     "date": "December 17, 2026"

@@ -1354,6 +1354,12 @@ body.calendarPage .pageContainer {
   color: rgba(232, 232, 232, 0.72);
 }
 
+.update-banner-countdown {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.92);
+}
+
 .update-banner-actions {
   display: flex;
   align-items: center;
